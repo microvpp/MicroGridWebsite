@@ -302,6 +302,23 @@
             overflow: hidden;
         }
 
+        /* Each state shows a home like its own, faint, behind the headline.
+           <html data-site-state="..."> is set by the state selector script. */
+        html[data-site-state="california"] .hero::before,
+        html[data-site-state="texas"] .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.38;
+            z-index: 1;
+        }
+        html[data-site-state="california"] .hero::before {
+            background: url('assets/images/ca_home.jpg') center 45%/cover;
+        }
+        html[data-site-state="texas"] .hero::before {
+            background: url('assets/images/tx_home.jpg') center 58%/cover;
+        }
+
         .hero::after {
             content: '';
             position: absolute;
@@ -2751,6 +2768,7 @@
                 opts = opts || {};
                 if (VALID_STATES.indexOf(next) === -1) return;
                 currentState = next;
+                document.documentElement.setAttribute('data-site-state', next);
                 wrapper.setAttribute('data-state', next);
 
                 // Header toggle pills
