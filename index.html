@@ -1913,6 +1913,39 @@
         .ny-cta {
             text-align: center;
         }
+        .ny-cred {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 860px;
+            margin: 1.8rem auto 0.4rem;
+            padding: 16px 22px;
+            background: #ffffff;
+            border: 1px solid #6ee7b7;
+            border-radius: 14px;
+            text-align: left;
+            box-shadow: 0 4px 14px rgba(4, 120, 87, 0.08);
+        }
+        .ny-cred svg {
+            flex: none;
+        }
+        .ny-cred strong {
+            display: block;
+            color: #065f46;
+            font-size: 1.05rem;
+            margin-bottom: 2px;
+        }
+        .ny-cred span {
+            color: #334155;
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+        @media (max-width: 480px) {
+            .ny-cred {
+                align-items: flex-start;
+                padding: 14px 16px;
+            }
+        }
         .ny-credit {
             margin-top: 1.8rem;
             font-size: 0.9rem;
@@ -2101,6 +2134,10 @@
                 <div class="section-header">
                     <h2>NYSERDA pays toward the installed cost of the battery.<br> We run it to cut your bill.</h2>
                     <p>NYSERDA, the New York State Energy Research and Development Authority, pays an incentive toward the installed cost of the battery. We arrange the installation, maintain the battery, manage it every day to lower your electric bill, and enroll it in grid programs that pay when it helps our local grid. That is how your family takes part at no cost. Your savings are yours, and our local grid is stronger.</p>
+                </div>
+                <div class="ny-cred">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l7.5 3v5.6c0 4.6-3.1 8.7-7.5 10.4-4.4-1.700-7.5-5.800-7.500-10.400V5.500l7.500-3z" fill="#047857"/><path d="M8.300 12.200l2.600 2.600 4.900-5.300" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div><strong>A NYSERDA-funded program</strong><span>MicroVPP NY Fleet I LLC is a contractor participating in the delivery of the Residential and Retail Energy Storage Incentive Program, a NYSERDA-funded program.</span></div>
                 </div>
                 <div class="nem-highlights">
                     <div class="nem-highlight">

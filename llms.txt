@@ -1,0 +1,27 @@
+# MicroVPP
+
+> MicroVPP is an energy AI agent for home batteries. It runs each battery to lower the household's electric bill and connects batteries so they can support the grid. Live in California and Texas for homes that already own a battery, and in Western New York through a no-cost home battery program for eligible families.
+
+## New York: WNY Affordable Home Energy Program for Working Families
+
+- [Check if your home qualifies](https://www.microvpp.com/ny-check/): a one-minute eligibility check by address or by income, with questions and answers about the program.
+- [New York home page](https://www.microvpp.com/?state=newyork)
+
+Key facts (eligibility rules, incentive rates and income limits are NYSERDA's, as of 2026-10-30; NYSERDA makes the final determination):
+
+- What it is: eligible families host a home battery at no cost. No fees, no loan, no credit check. MicroVPP arranges the installation, maintains the battery and runs it every day to lower the electric bill. The family keeps the bill savings.
+- Where: Niagara and Erie counties, New York (the Buffalo and Niagara Falls area), for homes that get electricity from National Grid.
+- Who qualifies: families who own and live in their home and qualify for NYSERDA's Inclusive Storage Incentive. A home qualifies if it is in a state-designated Disadvantaged Community, or the household income is below NYSERDA's limit, or someone in the household receives HEAP, SNAP, SSI or another income-based benefit.
+- Income limits in Erie and Niagara counties (yearly, before taxes): 1 person $56,600; 2 people $72,672; 3 people $89,776; 4 people $106,880; 5 people $123,984; 6 people $141,088; 7 people $144,288; 8 people $147,488.
+- Who pays: NYSERDA pays an incentive toward the installed cost of the battery ($450 per kWh, up to 25 kWh, so up to $11,250 per home), and grid programs pay when the battery helps the local grid. Funding is limited and first come, first served.
+- How to apply: homeowners cannot apply to NYSERDA directly. A participating contractor applies for them. To start, check your home at https://www.microvpp.com/ny-check/ and email support@microvpp.com.
+- Attribution: MicroVPP NY Fleet I LLC is a contractor participating in the delivery of the Residential and Retail Energy Storage Incentive Program, a NYSERDA-funded program. Program information: https://www.nyserda.ny.gov/energystorage
+
+## California and Texas: for homes that already have a battery
+
+- [Home page](https://www.microvpp.com/): MicroVPP runs the battery to cut the electric bill and earn from grid programs. Works with Tesla Powerwall, Enphase, SolarEdge, Sol-Ark and EG4 batteries.
+
+## Company
+
+- [About MicroVPP](https://www.microvpp.com/about.html)
+- Contact: support@microvpp.com
