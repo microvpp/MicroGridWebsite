@@ -511,12 +511,12 @@
         '<p class="verify">For families who own and live in their home and get electricity from National Grid.</p>' +
         matchedHtml(place) + areaNote + utilityNote +
         '<h3>How it works</h3>' + listHtml(steps) +
-        '<h3>Why now</h3><p class="next">State funding is limited and first come, first served.</p>';
+        '<h3>Why now</h3><p class="next">NYSERDA funding is limited and first come, first served.</p>';
     } else {
       html = '<div class="card"><p class="eyebrow">Not eligible to participate at no cost</p>' +
         '<h2 tabindex="-1">Your home doesn&rsquo;t qualify to participate at no cost</h2>' +
         '<h3>Why</h3>' + notesHtml(decision.notes) + matchedHtml(place) + utilityNote +
-        '<p class="next">A battery could still get New York&rsquo;s standard incentive, but there would be a cost to you.</p>';
+        '<p class="next">A battery could still get NYSERDA&rsquo;s standard incentive, but there would be a cost to you.</p>';
     }
     return html + '<h3>Interested?</h3>' + CONTACT_HTML + '</div>';
   }
