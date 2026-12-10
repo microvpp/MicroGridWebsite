@@ -1980,6 +1980,71 @@
             color: #047857;
             font-weight: 600;
         }
+        .ny-contact-signup {
+            margin-bottom: 1.5rem;
+        }
+        .ny-contact-form {
+            max-width: 560px;
+            margin: 0 auto 1.5rem;
+            text-align: left;
+        }
+        .ny-contact-form .ny-field {
+            margin-bottom: 1rem;
+        }
+        .ny-contact-form label {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.35rem;
+        }
+        .ny-contact-form input,
+        .ny-contact-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.75rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font: inherit;
+            color: #0f172a;
+            background: white;
+        }
+        .ny-contact-form input:focus,
+        .ny-contact-form textarea:focus {
+            outline: 2px solid #10B981;
+            outline-offset: 1px;
+            border-color: #10B981;
+        }
+        .ny-contact-form textarea {
+            resize: vertical;
+        }
+        .ny-contact-form .ny-hp {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+        .ny-contact-form button {
+            cursor: pointer;
+        }
+        .ny-contact-form button[disabled] {
+            opacity: 0.6;
+            cursor: default;
+        }
+        .ny-form-error {
+            color: #b91c1c;
+            margin: 0 0 1rem;
+        }
+        .ny-contact-sent {
+            max-width: 560px;
+            margin: 0 auto 1.5rem;
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            background: #ecfdf5;
+            color: #065f46;
+            text-align: center;
+            font-size: 1.05rem;
+        }
 
         @media (max-width: 1024px) {
             .ny-section .nem-highlights {
@@ -2198,7 +2263,29 @@
                     <h2>Contact us</h2>
                     <p>Questions about the program? Write to us. We are happy to answer.</p>
                 </div>
-                <p class="ny-contact-email">Email <a href="mailto:support@microvpp.com">support@microvpp.com</a></p>
+                <p class="ny-contact-email ny-contact-signup">To sign up, start with the <a href="ny-check/">eligibility check</a>.</p>
+                <form class="ny-contact-form" id="nyContactForm" novalidate>
+                    <div class="ny-field">
+                        <label for="nyc-name">Your name</label>
+                        <input id="nyc-name" name="name" type="text" autocomplete="name" maxlength="120">
+                    </div>
+                    <div class="ny-field">
+                        <label for="nyc-email">Your email</label>
+                        <input id="nyc-email" name="email" type="email" autocomplete="email" maxlength="200">
+                    </div>
+                    <div class="ny-field">
+                        <label for="nyc-message">Your message</label>
+                        <textarea id="nyc-message" name="comments" rows="4" maxlength="2000"></textarea>
+                    </div>
+                    <div class="ny-hp" aria-hidden="true">
+                        <label for="nyc-website">Leave this empty</label>
+                        <input id="nyc-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+                    <p class="ny-form-error" id="nyContactError" role="alert" hidden></p>
+                    <button type="submit" class="btn-primary">Send message</button>
+                </form>
+                <p class="ny-contact-sent" id="nyContactSent" role="status" hidden></p>
+                <p class="ny-contact-email">Or email <a href="mailto:support@microvpp.com">support@microvpp.com</a></p>
             </div>
         </section>
 
@@ -3248,7 +3335,63 @@
             refineFromIpGeo();
         })();
     </script>
+    <script>
+        // New York "Contact us" form: sends the message to the MicroVPP support inbox.
+        (function () {
+            var CONTACT_URL = 'https://script.google.com/macros/s/AKfycbxAgCZrJrKUBcNFoUQV7OrvPn7BNxpQ6EWTmfwWTVX0MIH7OxbKvZ8dsFqgmwQDCpixNA/exec';
+            var form = document.getElementById('nyContactForm');
+            if (!form) return;
+            var errorEl = document.getElementById('nyContactError');
+            var sentEl = document.getElementById('nyContactSent');
+            var button = form.querySelector('button[type="submit"]');
+
+            function showError(text) {
+                errorEl.textContent = text;
+                errorEl.hidden = false;
+            }
+
+            form.addEventListener('input', function () { errorEl.hidden = true; });
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var name = form.elements.name.value.trim();
+                var email = form.elements.email.value.trim();
+                var message = form.elements.comments.value.trim();
+                if (!name || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                    showError('Please enter your name, a valid email address and your message.');
+                    return;
+                }
+                var via = '';
+                try { via = new URLSearchParams(window.location.search).get('via') || ''; } catch (_) { /* noop */ }
+                var data = {
+                    name: name,
+                    email: email,
+                    address: 'Not given (message from the New York home page)',
+                    route: 'Message from the home page',
+                    comments: message,
+                    via: via,
+                    page: window.location.origin + window.location.pathname,
+                    website: form.elements.website.value
+                };
+                button.disabled = true;
+                button.textContent = 'Sending...';
+                fetch(CONTACT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(data),
+                    redirect: 'follow'
+                }).then(function (response) { return response.json(); }).then(function (result) {
+                    if (!result || !result.ok) throw new Error('not ok');
+                    form.hidden = true;
+                    sentEl.textContent = 'Thank you, ' + name.split(/\s+/)[0] + '. We have your message and will reply to ' + email + '.';
+                    sentEl.hidden = false;
+                }).catch(function () {
+                    button.disabled = false;
+                    button.textContent = 'Send message';
+                    showError('Sorry, that did not go through. Please email us at support@microvpp.com.');
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
-
-
