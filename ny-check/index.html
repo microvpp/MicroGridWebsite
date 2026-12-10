@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://www.microvpp.com/ny-check/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://geocoding.geo.census.gov; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://geocoding.geo.census.gov; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <title>Free Home Battery for Western New York Families: Check if Your Home Qualifies | MicroVPP</title>
 <meta name="description" content="Check in a minute whether your home in the Buffalo and Niagara Falls area can host a home battery at no cost. NYSERDA pays an incentive toward the battery; MicroVPP arranges the installation and maintains it. No fees, no loan, no credit check.">
@@ -146,7 +146,7 @@
    "name": "How do I sign up?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Check your home on this page, then email support@microvpp.com. We’re happy to answer questions."
+    "text": "Check your home on this page, then leave your name and email in the short form under your result. You can also email support@microvpp.com. We’re happy to answer questions."
    }
   }
  ]
@@ -188,14 +188,15 @@
   .field { margin: 0 0 20px; }
   .field > label, .legend { display: block; font-weight: 600; margin-bottom: 6px; }
   .hint { display: block; color: var(--muted); font-size: .9rem; margin-top: 6px; }
-  input[type=text], input[type=number], select {
+  input[type=text], input[type=email], input[type=number], select, textarea {
     width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
     padding: 11px 12px; min-height: 46px;
     border: 1px solid #b9c4be; border-radius: 8px; background: #fff;
   }
   input[type=number] { -moz-appearance: textfield; }
   input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  input:focus, select:focus, button:focus-visible, .check input:focus-visible {
+  textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, .check input:focus-visible {
     outline: 3px solid rgba(29, 92, 71, .35); outline-offset: 1px; border-color: var(--accent);
   }
   .row { display: grid; gap: 0 16px; }
@@ -260,6 +261,16 @@
   .alt th, .alt td { text-align: left; padding: 8px 6px 8px 0; border-bottom: 1px solid #edf0ee; vertical-align: top; }
   .alt th { font-size: .85rem; color: var(--muted); font-weight: 600; }
   .next { margin: 0; }
+  .intake { background: transparent; border: 0; border-radius: 0; padding: 0; margin: 12px 0 0; }
+  .intake .next { margin: 0 0 14px; }
+  .intake .field { margin: 0 0 16px; }
+  .intake fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+  .intake legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  .yn { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .yn label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  .yn input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .sent { background: var(--accent-soft); padding: 12px 14px; border-radius: 8px; margin: 12px 0 0; }
 
   .verify { margin: 10px 0 0; font-size: .95rem; }
   #income-form { margin-top: 16px; }
@@ -390,7 +401,7 @@
       <h3>What if my home does not qualify to take part at no cost?</h3>
       <p>A battery could still get NYSERDA&rsquo;s standard incentive, but there would be a cost to you.</p>
       <h3>How do I sign up?</h3>
-      <p>Check your home on this page, then email <a href="mailto:support@microvpp.com">support@microvpp.com</a>. We&rsquo;re happy to answer questions.</p>
+      <p>Check your home on this page, then leave your name and email in the short form under your result. You can also email <a href="mailto:support@microvpp.com">support@microvpp.com</a>. We&rsquo;re happy to answer questions.</p>
       <p class="hint">Eligibility rules, incentive rates and income limits are NYSERDA&rsquo;s, as of 2026-10-30. NYSERDA makes the final determination.</p>
     </section>
   </main>
@@ -670,6 +681,55 @@
   var CONTACT_HTML = '<p class="next">Email <a href="mailto:support@microvpp.com"><b>support@microvpp.com</b></a>. We&rsquo;re happy to answer questions.</p>';
   var currentUtility = '';
 
+  // ---------------------------------------------------------------------------
+  // Intake: a short form under the result. It carries the result of the check, so
+  // the family is not asked again. Each submission is emailed to support@microvpp.com.
+  // If INTAKE_URL is empty, the page shows the email address instead of the form.
+  // ---------------------------------------------------------------------------
+  var INTAKE_URL = 'https://script.google.com/macros/s/AKfycbxAgCZrJrKUBcNFoUQV7OrvPn7BNxpQ6EWTmfwWTVX0MIH7OxbKvZ8dsFqgmwQDCpixNA/exec';
+  var intakeContext = null;
+
+  function ynHtml(name, legend, options) {
+    return '<fieldset><legend>' + legend + '</legend><div class="yn">' +
+      options.map(function (o) {
+        return '<label><input type="radio" name="' + name + '" value="' + o + '" required> <span>' + o + '</span></label>';
+      }).join('') + '</div><div class="error-text" data-error="' + name + '" hidden></div></fieldset>';
+  }
+
+  function intakeHtml(decision, place) {
+    var route = decision.kind !== 'isi' ? 'Not eligible at no cost, wants contact' :
+      (decision.incomePath ? 'Eligible by income' : (place.dac === true ? 'Eligible by address' : 'Eligible: ' + (decision.basis || 'other')));
+    intakeContext = {
+      route: route,
+      basis: decision.basis || (decision.notes || []).join(' '),
+      county: place.county || '',
+      matchedAddress: place.matchedAddress || '',
+      dac: place.dac === true ? 'Yes' : (place.dac === false ? 'No' : 'Not checked')
+    };
+    if (!INTAKE_URL) return CONTACT_HTML;
+    var address = place.matchedAddress || ($('address') ? $('address').value.trim() : '');
+    return '<form class="intake" novalidate>' +
+      '<p class="next">Leave your details and we&rsquo;ll be in touch. Your result above is sent with this form, so you don&rsquo;t need to repeat it.</p>' +
+      '<div class="field"><label for="intake-name">Your name</label>' +
+        '<input id="intake-name" name="name" type="text" autocomplete="name" required>' +
+        '<div class="error-text" data-error="name" hidden></div></div>' +
+      '<div class="field"><label for="intake-email">Email</label>' +
+        '<input id="intake-email" name="email" type="email" autocomplete="email" inputmode="email" required>' +
+        '<div class="error-text" data-error="email" hidden></div></div>' +
+      '<div class="field"><label for="intake-address">Home address</label>' +
+        '<input id="intake-address" name="address" type="text" autocomplete="street-address" value="' + esc(address) + '" required>' +
+        '<div class="error-text" data-error="address" hidden></div></div>' +
+      ynHtml('owner', 'Do you own and live in this home?', ['Yes', 'No']) +
+      ynHtml('otherProgram', 'Is your home already in a utility program that pays you to use less electricity at peak times?', ['Yes', 'No', 'Not sure']) +
+      ynHtml('internet', 'Does your home have internet (Wi-Fi)?', ['Yes', 'No']) +
+      '<div class="field"><label for="intake-comments">Questions or comments (optional)</label>' +
+        '<textarea id="intake-comments" name="comments" rows="3"></textarea></div>' +
+      '<div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
+      '<button type="submit">Send</button>' +
+      '<p class="privacy">We use these details only to contact you about the program. <a href="../privacy.html">Privacy policy</a>.</p>' +
+      '</form>';
+  }
+
   function listHtml(items) {
     return '<ul class="checklist">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
   }
@@ -701,7 +761,7 @@
         '<h3>Why</h3>' + notesHtml(decision.notes) + matchedHtml(place) + utilityNote +
         '<p class="next">A battery could still get NYSERDA&rsquo;s standard incentive, but there would be a cost to you.</p>';
     }
-    return html + '<h3>Interested?</h3>' + CONTACT_HTML + '</div>';
+    return html + '<h3>Interested?</h3>' + intakeHtml(decision, place) + '</div>';
   }
 
   function notesHtml(notes) {
@@ -875,6 +935,66 @@
     // Uses the cached geocode; no new lookup.
     var place = cached.place || { county: countySelect.value, dac: null };
     show('income-result', tierCard(decideByIncome(input, place, cached.utility), place));
+  });
+
+  // Intake form: an error message clears as soon as the family answers that field.
+  function clearIntakeError(event) {
+    var el = event.target, f = el && el.form;
+    if (!f || !f.classList || !f.classList.contains('intake') || !el.name) return;
+    var box = f.querySelector('[data-error="' + el.name + '"]');
+    if (box) { box.textContent = ''; box.hidden = true; }
+  }
+  document.addEventListener('input', clearIntakeError);
+  document.addEventListener('change', clearIntakeError);
+
+  // Intake form: delegated, because the form is rendered with each result.
+  document.addEventListener('submit', function (event) {
+    var f = event.target;
+    if (!f.classList || !f.classList.contains('intake')) return;
+    event.preventDefault();
+    function val(n) { var el = f.elements[n]; return el && el.value ? String(el.value).trim() : ''; }
+    function err(n, msg) {
+      var box = f.querySelector('[data-error="' + n + '"]');
+      if (box) { box.textContent = msg || ''; box.hidden = !msg; }
+    }
+    var data = {
+      name: val('name'), email: val('email'), address: val('address'),
+      owner: val('owner'), otherProgram: val('otherProgram'), internet: val('internet'),
+      comments: val('comments'), website: val('website')
+    };
+    var first = null;
+    ['name', 'email', 'address', 'owner', 'otherProgram', 'internet'].forEach(function (n) { err(n, ''); });
+    if (!data.name) { err('name', 'Enter your name.'); first = first || 'name'; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) { err('email', 'Enter your email address.'); first = first || 'email'; }
+    if (!data.address) { err('address', 'Enter your home address.'); first = first || 'address'; }
+    ['owner', 'otherProgram', 'internet'].forEach(function (n) {
+      if (!data[n]) { err(n, 'Choose an answer.'); first = first || n; }
+    });
+    if (first) { var el = f.elements[first]; (el.length ? el[0] : el).focus(); return; }
+
+    var ctx = intakeContext || {};
+    data.route = ctx.route || ''; data.basis = ctx.basis || ''; data.county = ctx.county || '';
+    data.matchedAddress = ctx.matchedAddress || ''; data.dac = ctx.dac || '';
+    try { data.via = new URLSearchParams(location.search).get('via') || ''; } catch (e) { data.via = ''; }
+    data.page = location.href;
+
+    var btn = f.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    function done(ok) {
+      if (ok) {
+        f.outerHTML = '<p class="sent"><b>Thank you, ' + esc(data.name.split(' ')[0]) + '.</b> We have your details and will email you at ' + esc(data.email) + '.</p>';
+      } else {
+        btn.disabled = false; btn.textContent = 'Send';
+        var p = f.querySelector('.send-error');
+        if (!p) { p = document.createElement('p'); p.className = 'error-text send-error'; f.appendChild(p); }
+        p.innerHTML = 'Sorry, that did not go through. Please try again, or email <a href="mailto:support@microvpp.com">support@microvpp.com</a>.';
+      }
+    }
+    // text/plain keeps this a simple cross-origin request (no preflight).
+    fetch(INTAKE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { done(!!(j && j.ok)); })
+      .catch(function () { done(false); });
   });
 })();
 </script>
