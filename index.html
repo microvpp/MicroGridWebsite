@@ -419,6 +419,10 @@
             margin-bottom: 0;
         }
 
+        .state-sections-wrapper[data-state="california"] #nem {
+            display: none;
+        }
+
         .nem-section .section-header h2 {
             background: linear-gradient(135deg, #065f46 0%, #10B981 100%);
             -webkit-background-clip: text;
@@ -2360,12 +2364,8 @@
                     <div class="state-track">
 
                         <!-- ----- California panel ----- -->
-                        <div class="state-panel" data-state="california">
-                            <div class="section-header">
-                                <h2>NEM 3.0 changed the rules. We help you win under the new ones.</h2>
-                                <p style="color: #065f46; max-width: 800px; margin: 0 auto;">Under NEM 3.0, the solar you send to the grid earns less than before. What matters now is when your battery charges and discharges. MicroVPP® times it for the hours that pay the most, automatically.</p>
-                            </div>
-                        </div>
+                        <!-- California: no separate section here; the page goes straight to results -->
+                        <div class="state-panel" data-state="california"></div>
 
                         <!-- ----- Texas panel ----- -->
                         <div class="state-panel" data-state="texas">
@@ -2782,7 +2782,7 @@
                         <span class="faq-icon">▼</span>
                     </button>
                     <div class="faq-answer">
-                        MicroVPP® is active in California (with special NEM 3.0 optimization) and Texas, and we're enrolling homeowners in both states now. Check the app for availability in your utility territory.
+                        MicroVPP® is active in California and Texas, and we're enrolling homeowners in both states now.
                     </div>
                 </div>
                 <div class="faq-item">
