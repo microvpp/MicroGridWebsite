@@ -950,9 +950,9 @@
                 </div>
 
                 <p style="text-align: center; margin: 1rem 0 1.5rem 0; padding: 1rem; background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border-radius: 12px; border: 2px solid #10B981;">
-                    <span id="savingsBannerEyebrow" style="display: block; color: #059669; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem;">💵 EXTRA EARNINGS WITH MICROVPP AI</span>
-                    <span id="savingsBannerHeadline" style="display: block; color: #047857; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">Popular home systems typically earn an extra $600–$2,400/year on top of their default solar savings</span>
-                    <span style="display: block; color: #6b7280; font-size: 0.85rem;">See your quick estimate ↓</span>
+                    <span id="savingsBannerEyebrow" style="display: block; color: #059669; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem;">💵 EXTRA EARNINGS WITH MICROVPP</span>
+                    <span id="savingsBannerHeadline" style="display: block; color: #047857; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">Home battery systems typically earn an extra $200–$1,800/year on top of their default solar savings</span>
+                    <span style="display: block; color: #6b7280; font-size: 0.85rem;">It depends on your tariff, usage and equipment. Homes with more than one battery system are at the high end.<br>See your quick estimate ↓</span>
                 </p>
 
                 <form id="diyForm" action="#" method="POST">
@@ -1387,13 +1387,13 @@
             const headline = document.getElementById('savingsBannerHeadline');
             if (!eyebrow || !headline) return;
             if (s === 'texas') {
-                eyebrow.textContent  = '⚡ ESTIMATED BILL REDUCTION WITH MICROVPP AI';
+                eyebrow.textContent  = '⚡ ESTIMATED BILL REDUCTION WITH MICROVPP';
                 headline.textContent = texasSystemSizesProvided()
                     ? 'Texas homes typically see a 30%–90% reduction on their electricity bill'
                     : 'Texas homes typically see significant reduction on their electricity bill.';
             } else {
-                eyebrow.textContent  = '💵 EXTRA EARNINGS WITH MICROVPP AI';
-                headline.textContent = 'Popular home systems typically earn an extra $600–$2,400/year on top of their default solar savings';
+                eyebrow.textContent  = '💵 EXTRA EARNINGS WITH MICROVPP';
+                headline.textContent = 'Home battery systems typically earn an extra $200–$1,800/year on top of their default solar savings';
             }
         }
         document.addEventListener('DOMContentLoaded', function () {
@@ -2538,10 +2538,13 @@
             return {
                 success: true,
                 estimation: {
-                    yearly_low:        Math.round(yearlyAvg * 0.75),
+                    // Wider low end (12/2026): measured and modeled results for
+                    // smaller systems come in well below the central figure.
+                    yearly_low:        Math.round(yearlyAvg * 0.25),
                     yearly_high:       Math.round(yearlyAvg * 1.25),
                     yearly_average:    yearlyAvg,
-                    monthly_average:   Math.round(yearlyAvg / 12),
+                    // Monthly figure = middle of the displayed range.
+                    monthly_average:   Math.round((yearlyAvg * 0.75) / 12),
                     confidence_level:  'low',
                     profile_key:       profile ? profile.key       : null,
                     profile_label:     profile ? profile.label     : null,
