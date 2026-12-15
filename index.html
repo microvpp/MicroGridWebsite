@@ -1014,6 +1014,26 @@
             }
         }
 
+        /* Case study fold: result up front, detail on tap */
+        .cs-result { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 1.25rem; }
+        .cs-result-label { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; margin-bottom: 0.15rem; }
+        .cs-result-num { display: block; font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+        .cs-result-arrow { font-size: 1.4rem; color: #9ca3af; line-height: 1.9rem; }
+        .cs-more > summary { cursor: pointer; color: #059669; font-weight: 700; list-style: none; display: inline-block; }
+        .cs-more > summary::-webkit-details-marker { display: none; }
+        .cs-more > summary::after { content: " \25BE"; }
+        .cs-more[open] > summary::after { content: " \25B4"; }
+        .cs-more[open] > summary { margin-bottom: 1.25rem; }
+        .cs-more[open] .cs-when-closed, .cs-more:not([open]) .cs-when-open { display: none; }
+
+        @media (max-width: 600px) {
+            #impact .case-studies-grid > div { padding: 1.5rem !important; }
+            #impact .case-studies-grid h3 { font-size: 1.45rem !important; }
+            .cs-result { flex-wrap: nowrap; gap: 0.75rem; }
+            .cs-result-num { font-size: 1.3rem; white-space: nowrap; }
+            .cs-result-arrow { font-size: 1.2rem; line-height: 1.6rem; }
+        }
+
         /* Mobile Menu Button */
         .mobile-menu-btn {
             display: none;
@@ -2371,7 +2391,7 @@
                         <div class="state-panel" data-state="california">
                             <div class="section-header">
                                 <h2>Real homes. Real results.</h2>
-                                <p style="color: #065f46; max-width: 900px; margin: 1rem auto 0;">See how MicroVPP® turns "dumb" batteries into income generators for California homeowners. Proven in live control, the difference between standard battery operation and intelligent optimization isn't incremental. It's transformative.</p>
+                                <p style="color: #065f46; max-width: 900px; margin: 1rem auto 0;">Proven in live control.</p>
                             </div>
 
                             <!-- Live control: measured results (added 12/2026) -->
@@ -2416,8 +2436,13 @@
                                 <div class="case-study-featured" style="background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);">
                                     <h3 style="font-size: 1.8rem; font-weight: 700; color: #065f46; margin-bottom: 0.25rem;">Case Study 3: The "Blind Spot" Fix</h3>
                                     <p style="color: #059669; font-weight: 700; margin-bottom: 0.5rem;">Live Pilot</p>
-                                    <p style="color: #666; font-style: italic; margin-bottom: 2rem;">Perris, CA • SCE Territory • 25kW Solar + 27kWh Battery • High-usage home</p>
+                                    <p style="color: #666; font-style: italic; margin-bottom: 1.25rem;">Perris, CA • SCE Territory • 25kW Solar + 27kWh Battery • High-usage home</p>
 
+                                    <div class="cs-result">
+                                        <div><span class="cs-result-label">Estimated annual savings</span><span class="cs-result-num" style="color: #059669;">+$1,800 / yr</span></div>
+                                    </div>
+                                    <details class="cs-more">
+                                    <summary><span class="cs-when-closed">See how</span><span class="cs-when-open">Hide details</span></summary>
                                     <div style="background: #f5f5f5; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
                                         <h4 style="font-size: 1.2rem; font-weight: 700; color: #333; margin-bottom: 1rem;">Standard Mode (Before)</h4>
                                         <p style="font-weight: 700; color: #333; margin-bottom: 0.5rem;">Strategy: Uncoordinated OEM Defaults</p>
@@ -2446,6 +2471,7 @@
                                             <p style="color: #555; font-size: 0.9rem;">Future VPP grid services could add further upside.</p>
                                         </div>
                                     </div>
+                                    </details>
                                 </div>
                             </div>
 
@@ -2458,8 +2484,15 @@
                             <div class="case-studies-grid">
                                 <div style="background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);">
                                     <h3 style="font-size: 1.8rem; font-weight: 700; color: #065f46; margin-bottom: 0.5rem;">Case Study 4: The Bill Eliminator</h3>
-                                    <p style="color: #666; font-style: italic; margin-bottom: 2rem;">Walnut, CA • SCE Territory • 6.4kW Solar + 28.6kWh Battery</p>
+                                    <p style="color: #666; font-style: italic; margin-bottom: 1.25rem;">Walnut, CA • SCE Territory • 6.4kW Solar + 28.6kWh Battery</p>
 
+                                    <div class="cs-result">
+                                        <div><span class="cs-result-label">Before</span><span class="cs-result-num" style="color: #dc2626;">-$24 / yr</span></div>
+                                        <span class="cs-result-arrow">→</span>
+                                        <div><span class="cs-result-label">With MicroVPP</span><span class="cs-result-num" style="color: #059669;">+$1,008 / yr</span></div>
+                                    </div>
+                                    <details class="cs-more">
+                                    <summary><span class="cs-when-closed">See how</span><span class="cs-when-open">Hide details</span></summary>
                                     <div style="background: #f5f5f5; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
                                         <h4 style="font-size: 1.2rem; font-weight: 700; color: #333; margin-bottom: 1rem;">Standard Mode (Before)</h4>
                                         <p style="font-weight: 700; color: #333; margin-bottom: 0.5rem;">Strategy: Self-Consumption</p>
@@ -2489,12 +2522,20 @@
                                             <p style="color: #555; font-size: 0.9rem;">Grid service programs could add further income.</p>
                                         </div>
                                     </div>
+                                    </details>
                                 </div>
 
                                 <div style="background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);">
                                     <h3 style="font-size: 1.8rem; font-weight: 700; color: #065f46; margin-bottom: 0.5rem;">Case Study 5: The EV Powerhouse</h3>
-                                    <p style="color: #666; font-style: italic; margin-bottom: 2rem;">Irvine, CA • SCE Territory • 9.6kW Solar + 43kWh Battery • EV Owner</p>
+                                    <p style="color: #666; font-style: italic; margin-bottom: 1.25rem;">Irvine, CA • SCE Territory • 9.6kW Solar + 43kWh Battery • EV Owner</p>
 
+                                    <div class="cs-result">
+                                        <div><span class="cs-result-label">Before</span><span class="cs-result-num" style="color: #6b7280;">+$70 / yr</span></div>
+                                        <span class="cs-result-arrow">→</span>
+                                        <div><span class="cs-result-label">With MicroVPP</span><span class="cs-result-num" style="color: #059669;">+$1,400 / yr</span></div>
+                                    </div>
+                                    <details class="cs-more">
+                                    <summary><span class="cs-when-closed">See how</span><span class="cs-when-open">Hide details</span></summary>
                                     <div style="background: #f5f5f5; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
                                         <h4 style="font-size: 1.2rem; font-weight: 700; color: #333; margin-bottom: 1rem;">Standard Mode (Before)</h4>
                                         <p style="font-weight: 700; color: #333; margin-bottom: 0.5rem;">Strategy: Immediate Charging</p>
@@ -2524,16 +2565,11 @@
                                             <p style="color: #555; font-size: 0.9rem;">Grid service programs could add further income.</p>
                                         </div>
                                     </div>
+                                    </details>
                                 </div>
                             </div>
 
-                            <div style="margin-top: 3rem; padding: 2rem; background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%); border-radius: 15px; border: 2px solid #6ee7b7;">
-                                <p style="color: #065f46; font-size: 1.1rem; line-height: 1.8; text-align: center; margin: 0;">
-                                    Standard battery settings leave money on the table. MicroVPP®'s intelligent algorithms analyze real-time rate structures, weather patterns, household consumption, and grid demand to maximize your returns automatically.
-                                </p>
-                            </div>
-
-                            <div style="text-align: center; margin-top: 2rem;">
+                            <div style="text-align: center; margin-top: 3rem;">
                                 <a href="diy-registration-step1.html" class="btn-primary">
                                     Check Your Battery's Potential
                                 </a>
