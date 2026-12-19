@@ -188,7 +188,7 @@
   .field { margin: 0 0 20px; }
   .field > label, .legend { display: block; font-weight: 600; margin-bottom: 6px; }
   .hint { display: block; color: var(--muted); font-size: .9rem; margin-top: 6px; }
-  input[type=text], input[type=email], input[type=number], select, textarea {
+  input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea {
     width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
     padding: 11px 12px; min-height: 46px;
     border: 1px solid #b9c4be; border-radius: 8px; background: #fff;
@@ -696,9 +696,21 @@
       }).join('') + '</div><div class="error-text" data-error="' + name + '" hidden></div></fieldset>';
   }
 
+  var UTILITY_OPTIONS = ['National Grid', 'NYSEG', 'RG&E', 'Central Hudson', 'Con Edison', 'Orange & Rockland', 'PSEG Long Island', 'A municipal or other utility', 'Not sure'];
+  var HEARD_OPTIONS = ['A friend, family member or neighbor', 'My employer', 'A community organization', 'An online search', 'Social media', 'News or an article', 'Other'];
+
+  function selectHtml(name, label, options) {
+    return '<div class="field"><label for="intake-' + name + '">' + label + '</label>' +
+      '<select id="intake-' + name + '" name="' + name + '" required><option value="">Choose one</option>' +
+      options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('') + '</select>' +
+      '<div class="error-text" data-error="' + name + '" hidden></div></div>';
+  }
+
   function intakeHtml(decision, place) {
     var route = decision.kind !== 'isi' ? 'Not eligible at no cost, wants contact' :
       (decision.incomePath ? 'Eligible by income' : (place.dac === true ? 'Eligible by address' : 'Eligible: ' + (decision.basis || 'other')));
+    // Flag homes outside Niagara and Erie in the email we receive. The page result is unchanged.
+    if (place.county && PROGRAM_COUNTIES.indexOf(place.county) < 0) route += ', outside first area';
     intakeContext = {
       route: route,
       basis: decision.basis || (decision.notes || []).join(' '),
@@ -716,12 +728,16 @@
       '<div class="field"><label for="intake-email">Email</label>' +
         '<input id="intake-email" name="email" type="email" autocomplete="email" inputmode="email" required>' +
         '<div class="error-text" data-error="email" hidden></div></div>' +
+      '<div class="field"><label for="intake-phone">Phone (optional)</label>' +
+        '<input id="intake-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>' +
       '<div class="field"><label for="intake-address">Home address</label>' +
         '<input id="intake-address" name="address" type="text" autocomplete="street-address" value="' + esc(address) + '" required>' +
         '<div class="error-text" data-error="address" hidden></div></div>' +
+      selectHtml('utility', 'Who is your electric utility?', UTILITY_OPTIONS) +
       ynHtml('owner', 'Do you own and live in this home?', ['Yes', 'No']) +
       ynHtml('otherProgram', 'Is your home already in a utility program that pays you to use less electricity at peak times?', ['Yes', 'No', 'Not sure']) +
       ynHtml('internet', 'Does your home have internet (Wi-Fi)?', ['Yes', 'No']) +
+      selectHtml('heard', 'How did you hear about us?', HEARD_OPTIONS) +
       '<div class="field"><label for="intake-comments">Questions or comments (optional)</label>' +
         '<textarea id="intake-comments" name="comments" rows="3"></textarea></div>' +
       '<div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
@@ -960,14 +976,15 @@
     var data = {
       name: val('name'), email: val('email'), address: val('address'),
       owner: val('owner'), otherProgram: val('otherProgram'), internet: val('internet'),
-      comments: val('comments'), website: val('website')
+      comments: val('comments'), website: val('website'),
+      phone: val('phone'), utility: val('utility'), heard: val('heard')
     };
     var first = null;
-    ['name', 'email', 'address', 'owner', 'otherProgram', 'internet'].forEach(function (n) { err(n, ''); });
+    ['name', 'email', 'address', 'utility', 'owner', 'otherProgram', 'internet', 'heard'].forEach(function (n) { err(n, ''); });
     if (!data.name) { err('name', 'Enter your name.'); first = first || 'name'; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) { err('email', 'Enter your email address.'); first = first || 'email'; }
     if (!data.address) { err('address', 'Enter your home address.'); first = first || 'address'; }
-    ['owner', 'otherProgram', 'internet'].forEach(function (n) {
+    ['utility', 'owner', 'otherProgram', 'internet', 'heard'].forEach(function (n) {
       if (!data[n]) { err(n, 'Choose an answer.'); first = first || n; }
     });
     if (first) { var el = f.elements[first]; (el.length ? el[0] : el).focus(); return; }
@@ -977,6 +994,10 @@
     data.matchedAddress = ctx.matchedAddress || ''; data.dac = ctx.dac || '';
     try { data.via = new URLSearchParams(location.search).get('via') || ''; } catch (e) { data.via = ''; }
     data.page = location.href;
+    // The sender script forwards a fixed list of fields. Until it lists utility, phone and heard on
+    // lines of their own, carry them inside two fields it already forwards, so nothing is lost.
+    data.basis = [data.basis, 'Utility: ' + data.utility, data.phone ? 'Phone: ' + data.phone : ''].filter(Boolean).join(' | ');
+    data.via = [data.via, 'Heard: ' + data.heard].filter(Boolean).join(' | ');
 
     var btn = f.querySelector('button');
     btn.disabled = true; btn.textContent = 'Sending…';
